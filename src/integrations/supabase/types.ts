@@ -26,6 +26,7 @@ export type Database = {
           source: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bonus_pool_monthly?: number | null
           changed_by?: string | null
@@ -94,6 +95,7 @@ export type Database = {
           weekly_target: string | null
           weekly_target_launch_date: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_account_manager_email?: string | null
           assigned_account_manager_id?: string | null
@@ -131,8 +133,8 @@ export type Database = {
           send_internal_notification?: boolean
           team_member_id?: number | null
           updated_at?: string
-          website_canonical?: string | null
-          weekend_sending_effective?: boolean | null
+          website_canonical?: never
+          weekend_sending_effective?: never
           weekend_sending_mode?: string | null
           weekly_target?: string | null
           weekly_target_launch_date?: string | null
@@ -174,8 +176,8 @@ export type Database = {
           send_internal_notification?: boolean
           team_member_id?: number | null
           updated_at?: string
-          website_canonical?: string | null
-          weekend_sending_effective?: boolean | null
+          website_canonical?: never
+          weekend_sending_effective?: never
           weekend_sending_mode?: string | null
           weekly_target?: string | null
           weekly_target_launch_date?: string | null
@@ -281,6 +283,7 @@ export type Database = {
           old_inbox_manager_id: string | null
           old_sdr_id: string | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: number
           changed_at?: string
@@ -321,6 +324,7 @@ export type Database = {
           old_avg_dollar_gen_pm: number | null
           old_recurring_cost_usd: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: number
           changed_at?: string
@@ -355,6 +359,7 @@ export type Database = {
           new_status: string
           old_status: string | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: number
           changed_at?: string
@@ -385,6 +390,7 @@ export type Database = {
           new_type: string | null
           old_type: string | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: number
           changed_at?: string
@@ -427,6 +433,7 @@ export type Database = {
           relationship_type: string | null
           weekend_sending: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_account_manager?: string | null
           assigned_inbox_manager?: string | null
@@ -475,6 +482,7 @@ export type Database = {
         Row: {
           name: string
         }
+        ComputedFields: never
         Insert: {
           name: string
         }
@@ -487,6 +495,7 @@ export type Database = {
         Row: {
           name: string
         }
+        ComputedFields: never
         Insert: {
           name: string
         }
@@ -501,6 +510,7 @@ export type Database = {
           name: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           name: string
@@ -518,6 +528,7 @@ export type Database = {
           group_name: string
           last_member_id: string | null
         }
+        ComputedFields: never
         Insert: {
           group_name: string
           last_member_id?: string | null
@@ -552,6 +563,7 @@ export type Database = {
           timezone: string | null
           weight: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           capacity_clients?: number | null
@@ -595,6 +607,7 @@ export type Database = {
           period_key: string | null
           source: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       client_booking_goals_effective_monthly: {
@@ -607,6 +620,7 @@ export type Database = {
           period_key: string | null
           source: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       clients_readonly: {
@@ -636,6 +650,7 @@ export type Database = {
           weekly_target: string | null
           weekly_target_launch_date: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_account_manager_email?: string | null
           assigned_account_manager_id?: string | null
@@ -787,6 +802,7 @@ export type Database = {
           role: string | null
           round_robin_group: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -805,7 +821,7 @@ export type Database = {
           client_code: string
         }[]
       }
-      current_user_uid: { Args: never; Returns: string }
+      current_user_uid: { Args: Record<PropertyKey, never>; Returns: string }
       next_round_robin_member: { Args: { p_group: string }; Returns: string }
       norm_name: { Args: { txt: string }; Returns: string }
       normalize_url: { Args: { u: string }; Returns: string }
