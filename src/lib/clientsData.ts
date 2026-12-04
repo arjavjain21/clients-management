@@ -48,6 +48,10 @@ function applyFilters(query: any, filters?: ClientFilters, resolved?: { activeCo
     else query = query.or('correspondence_emails.is.null,correspondence_emails.eq.{}');
   }
 
+  if (filters.send_internal_notification !== undefined) {
+    query = query.eq('send_internal_notification', filters.send_internal_notification);
+  }
+
   if (filters.correspondence_category) {
     query = query.contains('correspondence_categories', [filters.correspondence_category]);
   }

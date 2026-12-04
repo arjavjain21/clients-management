@@ -242,6 +242,24 @@ export function ClientsFilters({
           </Select>
         </div>
 
+        {/* Internal Notifications */}
+        <div className="space-y-2">
+          <Label>Send internal notification</Label>
+          <Select
+            value={filters.send_internal_notification === undefined ? '' : filters.send_internal_notification ? 'yes' : 'no'}
+            onValueChange={(value) => updateFilter('send_internal_notification', value === 'all' ? undefined : value === 'yes')}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="All clients" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All clients</SelectItem>
+              <SelectItem value="yes">Enabled</SelectItem>
+              <SelectItem value="no">Disabled</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         {/* Correspondence Category */}
         <div className="space-y-2">
           <Label>Correspondence Category</Label>

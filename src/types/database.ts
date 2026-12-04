@@ -124,6 +124,7 @@ export interface ClientFilters {
   assigned_sdr_id?: string;
   weekly_target_type?: 'numeric' | 'launch' | 'none';
   has_correspondence_emails?: boolean;
+  send_internal_notification?: boolean;
   correspondence_category?: 'feedback' | 'positives';
   /** Point-in-time filter: only clients that were ACTIVE on this calendar date (YYYY-MM-DD). */
   active_on_date?: string;
