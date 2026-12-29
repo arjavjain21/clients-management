@@ -1,4 +1,4 @@
-import { recordActivity } from '@/lib/activityLog';
+import { recordBackgroundActivity } from '@/lib/activityLog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Session } from '@supabase/supabase-js';
@@ -82,9 +82,7 @@ export default function Auth() {
           setError(error.message);
         }
       } else {
-        await recordActivity('auth.sign_in').catch(() => {
-          toast({ title: 'Activity logging unavailable', description: 'Your sign-in could not be logged. Contact the dashboard administrator.', variant: 'destructive' });
-        });
+        await recordBackgroundActivity('auth.sign_in');
         toast({
           title: "Welcome back!",
           description: "You have been successfully signed in.",

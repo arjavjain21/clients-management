@@ -1,3 +1,4 @@
+import { useActivityAccess } from '@/hooks/useActivityAccess';
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -8,8 +9,18 @@ export function useRealtimeNotifications() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { push } = useActivity();
+  const { allowed, loading } = useActivityAccess();
 
   useEffect(() => {
+    if (loading) return;
+    if (!allowed) {
+      // Ordinary users refresh operational data without receiving private history.
+      const timer = window.setInterval(() => {
+        queryClient.invalidateQueries({ queryKey: ['clients'] });
+        queryClient.invalidateQueries({ queryKey: ['metrics'] });
+      }, 30000);
+      return () => window.clearInterval(timer);
+    }
     const channel = supabase.channel('dashboard-activity')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dashboard_activity_log' }, (payload) => {
         const entry = payload.new;
@@ -23,5 +34,5 @@ export function useRealtimeNotifications() {
         queryClient.invalidateQueries({ queryKey: ['metrics'] });
       }).subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [toast, queryClient, push]);
+  }, [toast, queryClient, push, allowed, loading]);
 }

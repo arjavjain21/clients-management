@@ -1,3 +1,4 @@
+import { useActivityAccess } from '@/hooks/useActivityAccess';
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -38,6 +39,7 @@ const navigation = [
 
 export function AppSidebar({ open, onOpenChange, collapsed, onCollapsedChange }: AppSidebarProps) {
   const location = useLocation();
+  const { allowed } = useActivityAccess();
 
   return (
     <>
@@ -134,7 +136,7 @@ export function AppSidebar({ open, onOpenChange, collapsed, onCollapsedChange }:
             "space-y-1 transition-all duration-300 ease-in-out",
             collapsed && "space-y-2"
           )}>
-            {navigation.map((item) => {
+            {navigation.filter(item => item.href !== '/activity' || allowed).map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.href || 
                 (item.href === '/clients' && location.pathname.startsWith('/clients')) ||

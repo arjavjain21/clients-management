@@ -11,11 +11,13 @@ from playwright.sync_api import sync_playwright
 claims = {'sub': '11111111-1111-4111-8111-111111111111', 'role': 'authenticated', 'exp': int(time.time()) + 3600}
 encode = lambda value: base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip('=')
 token = encode({'alg': 'HS256', 'typ': 'JWT'}) + '.' + encode(claims) + '.test'
-user = {'id': claims['sub'], 'email': 'manager@example.test', 'aud': 'authenticated', 'role': 'authenticated', 'app_metadata': {}, 'user_metadata': {}}
+user = {'id': claims['sub'], 'email': 'arjav@eagleinfoservice.com', 'aud': 'authenticated', 'role': 'authenticated', 'app_metadata': {}, 'user_metadata': {}}
 session = {'access_token': token, 'refresh_token': 'synthetic-test', 'expires_at': claims['exp'], 'expires_in': 3600, 'token_type': 'bearer', 'user': user}
 client = {'client_code': 'TEST', 'client_id': 1, 'client_name': 'Sample Client', 'relationship_status': 'ACTIVE', 'relationship_type': 'DFY', 'bonus_pool_monthly': 75, 'created_at': '2026-01-01T00:00:00Z', 'updated_at': '2026-01-01T00:00:00Z', 'correspondence_emails': [], 'correspondence_categories': [], 'recurring_cost_usd': 987654, 'avg_dollar_gen_pm': 876543}
 requests = []
 fail_export_log = False
+admin_access = True
+missing_backend = False
 
 def intercept(route):
     request = route.request
@@ -25,9 +27,11 @@ def intercept(route):
     status = 200
     if '/auth/v1/user' in parsed.path:
         result = user
+    elif '/rpc/can_view_dashboard_activity' in parsed.path:
+        status, result = (404, {'code': 'PGRST202', 'message': 'Missing migration'}) if missing_backend else (200, admin_access)
     elif '/rpc/record_dashboard_activity' in parsed.path:
         payload = json.loads(request.post_data or '{}')
-        if fail_export_log and payload.get('p_event') == 'clients.export_prepared':
+        if missing_backend or (fail_export_log and payload.get('p_event') == 'clients.export_prepared'):
             status, result = 500, {'message': 'Test logging outage'}
         else:
             result = 1
@@ -75,10 +79,28 @@ with sync_playwright() as p:
     page.get_by_text('Export failed', exact=True).wait_for()
     page.goto('http://127.0.0.1:8080/activity')
     page.get_by_role('cell', name='clients.update', exact=True).wait_for()
-    assert page.get_by_role('cell').filter(has_text='manager@example.test').count() == 1
+    assert page.get_by_role('cell').filter(has_text=user['email']).count() == 1
     for _, path, query, _ in requests:
         if path.endswith('/clients') and 'select' in query:
             columns = query['select'][0]
             assert '*' not in columns and 'recurring_cost_usd' not in columns and 'avg_dollar_gen_pm' not in columns
+    # Ordinary users have no history navigation and cannot load it by URL.
+    admin_access = False
+    requests.clear()
+    page.goto('http://127.0.0.1:8080/clients')
+    page.get_by_text('Sample Client', exact=True).first.wait_for()
+    assert page.get_by_role('link', name='Activity log', exact=True).count() == 0
+    page.goto('http://127.0.0.1:8080/activity')
+    page.wait_for_url('**/clients')
+    assert not any(path.endswith('/dashboard_activity_log') for _, path, _, _ in requests)
+    # A missing logging backend produces no recurring visit/sign-in pop-up.
+    missing_backend = True
+    page.goto('http://127.0.0.1:8080/clients')
+    page.get_by_text('Sample Client', exact=True).first.wait_for()
+    page.wait_for_timeout(500)
+    page.get_by_role('link', name='Team Members', exact=True).first.click()
+    page.wait_for_timeout(500)
+    assert page.get_by_text('Activity logging unavailable', exact=True).count() == 0
+    assert page.get_by_text('Your visit could not be logged. Contact the dashboard administrator.', exact=True).count() == 0
     browser.close()
-print('Browser checks passed for dashboard bonuses, safe CSV export, create dialog, export logging failure, and attributed activity history.')
+print('Browser checks passed for bonuses, safe exports, private history, blocked direct navigation, and quiet missing-backend handling.')
