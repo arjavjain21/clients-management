@@ -1,3 +1,4 @@
+import { CLIENT_COLUMNS } from '@/lib/clientColumns';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
@@ -227,7 +228,7 @@ export function ClientEditDialog({
         .update(patch)
         .eq("client_code", client.client_code)
         .eq("client_id", client.client_id)
-        .select()
+        .select(CLIENT_COLUMNS)
         .single();
       
       if (error) throw error;

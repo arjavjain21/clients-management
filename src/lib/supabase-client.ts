@@ -1,3 +1,4 @@
+import { CLIENT_COLUMNS } from '@/lib/clientColumns';
 import { createClient } from '@supabase/supabase-js';
 import type { 
   Client, 
@@ -8,7 +9,6 @@ import type {
   ClientAuditStatus,
   ClientAuditType,
   ClientAuditAssignment,
-  ClientAuditPricing,
   ClientFilters,
   ClientUpdateData,
   BulkUpdateData
@@ -32,9 +32,7 @@ export const clientsApi = {
     
     let query = supabase
       .from('clients')
-      .select(`
-        *
-      `);
+      .select(CLIENT_COLUMNS);
 
     // Apply filters
     if (filters.search) {
@@ -86,9 +84,7 @@ export const clientsApi = {
     
     return supabase
       .from('clients')
-      .select(`
-        *
-      `)
+      .select(CLIENT_COLUMNS)
       .eq('client_code', client_code)
       .eq('client_id', client_id)
       .single();
@@ -103,7 +99,7 @@ export const clientsApi = {
       .update(updates)
       .eq('client_code', client_code)
       .eq('client_id', client_id)
-      .select()
+      .select(CLIENT_COLUMNS)
       .single();
   },
 
@@ -212,22 +208,6 @@ export const auditApi = {
       .order('changed_at', { ascending: false })
       .range(from, to);
   },
-
-  // Get pricing audit records for a client
-  async getPricingAudit(client_code: string, client_id: number, page = 0, pageSize = 20) {
-    const { supabase } = await import('@/integrations/supabase/client');
-    
-    const from = page * pageSize;
-    const to = from + pageSize - 1;
-    
-    return supabase
-      .from('clients_audit_pricing')
-      .select('*')
-      .eq('client_code', client_code)
-      .eq('client_id', client_id)
-      .order('changed_at', { ascending: false })
-      .range(from, to);
-  }
 };
 
 export const stagingApi = {
@@ -240,7 +220,7 @@ export const stagingApi = {
     
     return supabase
       .from('clients_staging')
-      .select('*')
+      .select('client_code,client_id,client_name,client_email,client_company_name,client_website,relationship_status,relationship_type,onboarding_activated,onboarding_date,weekend_sending,booking_link,phone_number,exit_date,assigned_account_manager,assigned_inbox_manager')
       .range(from, to);
   }
 };

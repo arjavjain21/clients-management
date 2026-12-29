@@ -21,6 +21,7 @@ interface AppSidebarProps {
 }
 
 const navigation = [
+  { name: 'Activity log', href: '/activity', icon: Users, current: false },
   {
     name: 'Clients',
     href: '/clients',

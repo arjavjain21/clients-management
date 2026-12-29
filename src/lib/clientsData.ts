@@ -1,3 +1,4 @@
+import { CLIENT_COLUMNS } from '@/lib/clientColumns';
 import { supabase } from '@/integrations/supabase/client';
 import { INACTIVE_STATUSES } from '@/config/statusBuckets';
 import type { ClientFilters } from '@/types/database';
@@ -127,7 +128,6 @@ export interface CreateClientInput {
   onboarding_activated?: boolean | null;
   onboarding_date?: string | null;
   exit_date?: string | null;
-  recurring_cost_usd?: number | null;
   weekly_target?: string | null;
   weekly_target_launch_date?: string | null;
   monthly_booking_goal?: number | null;
@@ -182,7 +182,7 @@ export async function createClient(input: CreateClientInput) {
   const { data, error } = await supabase
     .from('clients')
     .insert(payload as any)
-    .select('*')
+    .select(CLIENT_COLUMNS)
     .single();
   if (error) throw error;
   return data;
@@ -198,7 +198,7 @@ export async function getClientsPage(
   const resolved = await resolveAsyncFilters(filters);
   let query: any = supabase
     .from('clients')
-    .select('*', { count: 'exact' });
+    .select(CLIENT_COLUMNS, { count: 'exact' });
 
   // Apply filters using the same logic
   query = applyFilters(query, filters, resolved);

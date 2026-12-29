@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useContext, useState, useMemo, useCallback } from 'react';
 
 export type ActivityItem = {
   id: string;
@@ -18,11 +18,13 @@ const Ctx = createContext<ActivityCtx | null>(null);
 
 export const ActivityProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<ActivityItem[]>([]);
+  const push = useCallback((i: ActivityItem) => setItems(prev => [i, ...prev].slice(0, 20)), []);
+  const clear = useCallback(() => setItems([]), []);
   const api = useMemo(() => ({
     items,
-    push: (i: ActivityItem) => setItems(prev => [i, ...prev].slice(0, 20)),
-    clear: () => setItems([]),
-  }), [items]);
+    push,
+    clear,
+  }), [items, push, clear]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 };
 

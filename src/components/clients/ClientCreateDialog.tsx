@@ -47,7 +47,6 @@ const empty: CreateClientInput = {
   weekend_sending_mode: 'inherit',
   onboarding_activated: false,
   onboarding_date: null,
-  recurring_cost_usd: null,
   weekly_target: '',
   weekly_target_launch_date: null,
   monthly_booking_goal: null,
@@ -419,16 +418,6 @@ export function ClientCreateDialog({ open, onOpenChange }: ClientCreateDialogPro
                   value={form.bonus_pool_monthly ?? ''}
                   onChange={(e) =>
                     setField('bonus_pool_monthly', e.target.value ? Number(e.target.value) : null)
-                  }
-                />
-              </div>
-              <div>
-                <Label>Recurring Cost (USD)</Label>
-                <Input
-                  type="number"
-                  value={form.recurring_cost_usd ?? ''}
-                  onChange={(e) =>
-                    setField('recurring_cost_usd', e.target.value ? Number(e.target.value) : null)
                   }
                 />
               </div>
