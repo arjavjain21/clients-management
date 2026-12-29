@@ -825,6 +825,10 @@ export type Database = {
       }
     }
     Functions: {
+      can_view_dashboard_activity: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       record_dashboard_activity: {
         Args: { p_event: string; p_details?: Json }
         Returns: number

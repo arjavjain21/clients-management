@@ -1,4 +1,5 @@
-import { recordActivity } from '@/lib/activityLog';
+import { useActivityAccess } from '@/hooks/useActivityAccess';
+import { recordBackgroundActivity } from '@/lib/activityLog';
 import React from 'react';
 import { Menu, Bell, User, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,12 +25,12 @@ interface AppHeaderProps {
 export function AppHeader({ onMenuClick, onToggleCollapse }: AppHeaderProps) {
   const { toast } = useToast();
   const { items, clear } = useActivity();
+  const { allowed } = useActivityAccess();
+  React.useEffect(() => { if (!allowed) clear(); }, [allowed, clear]);
 
   const handleSignOut = async () => {
     try {
-      await recordActivity('auth.sign_out_requested').catch(() => {
-        toast({ title: 'Activity logging unavailable', description: 'The sign-out request could not be logged.', variant: 'destructive' });
-      });
+      await recordBackgroundActivity('auth.sign_out_requested');
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       
@@ -62,8 +63,8 @@ export function AppHeader({ onMenuClick, onToggleCollapse }: AppHeaderProps) {
         <div className="flex-1" />
 
         <div className="flex items-center gap-3">
-          {/* Notifications */}
-          <DropdownMenu>
+          {/* Activity history is restricted to authorized administrators. */}
+          {allowed && <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="relative">
                 <Bell className="h-5 w-5" />
@@ -93,7 +94,7 @@ export function AppHeader({ onMenuClick, onToggleCollapse }: AppHeaderProps) {
                 ))
               )}
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu>}
 
           {/* User Menu */}
           <DropdownMenu>

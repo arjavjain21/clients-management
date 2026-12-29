@@ -70,5 +70,35 @@ await denied('SELECT client_code FROM clients');
 await db.exec(`RESET ROLE; SET request.jwt.claims='{}';`);
 await good(`UPDATE clients SET recurring_cost_usd=1234, avg_dollar_gen_pm=5678 WHERE client_code='TEST'`);
 assert.ok(!JSON.stringify((await good('SELECT * FROM dashboard_activity_log')).rows).includes('1234'));
-console.log(`${count} database checks passed, including financial access denial, preserved bonuses, actor attribution, and append-only audit records.`);
+
+// Follow-up restriction must preserve recording for everyone while allowing
+// only the two confirmed, verified administrator accounts to read history.
+await db.exec(`CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, email_confirmed_at timestamptz);
+INSERT INTO auth.users VALUES
+ ('11111111-1111-4111-8111-111111111111','manager@example.test',now()),
+ ('33333333-3333-4333-8333-333333333333','arjav@eagleinfoservice.com',now()),
+ ('44444444-4444-4444-8444-444444444444','atishay@eagleinfoservices.com',now()),
+ ('55555555-5555-4555-8555-555555555555','arjav@eagleinfoservice.com',null);`);
+await db.exec(fs.readFileSync(root+'supabase/migrations/20261126120000_restrict_activity_history.sql','utf8'));
+await db.exec(`SET ROLE authenticated; SET request.jwt.claims='{"sub":"11111111-1111-4111-8111-111111111111","email":"arjav@eagleinfoservice.com","role":"authenticated"}';`);
+assert.equal((await good('SELECT can_view_dashboard_activity() AS allowed')).rows[0].allowed,false);
+assert.equal((await good('SELECT * FROM dashboard_activity_log')).rows.length,0);
+await good(`SELECT record_dashboard_activity('clients.export_prepared','{"row_count":2}')`);
+await good(`UPDATE clients SET assigned_sdr_id='sdr-2' WHERE client_code='TEST'`);
+assert.equal((await good('SELECT * FROM dashboard_activity_log')).rows.length,0);
+for (const id of ['33333333-3333-4333-8333-333333333333','44444444-4444-4444-8444-444444444444']) {
+ await db.exec(`SET request.jwt.claims='{"sub":"${id}","role":"authenticated"}';`);
+ assert.equal((await good('SELECT can_view_dashboard_activity() AS allowed')).rows[0].allowed,true);
+ assert.ok((await good('SELECT * FROM dashboard_activity_log')).rows.length > 0);
+ assert.equal((await good("SELECT * FROM dashboard_activity_log WHERE event='clients.export_prepared' AND details->>'row_count'='2'")).rows.length,1);
+ assert.equal((await good("SELECT * FROM dashboard_activity_log WHERE details->'after'->>'assigned_sdr_id'='sdr-2'")).rows.length,1);
+ await denied('DELETE FROM dashboard_activity_log');
+}
+await db.exec(`SET request.jwt.claims='{"sub":"55555555-5555-4555-8555-555555555555","role":"authenticated"}';`);
+assert.equal((await good('SELECT can_view_dashboard_activity() AS allowed')).rows[0].allowed,false);
+assert.equal((await good('SELECT * FROM dashboard_activity_log')).rows.length,0);
+await db.exec('RESET ROLE; SET ROLE anon;');
+await denied('SELECT can_view_dashboard_activity()');
+await denied('SELECT * FROM dashboard_activity_log');
+console.log(`${count} database checks passed, including privacy, recording by ordinary users, and history restricted to verified administrator accounts.`);
 await db.close();

@@ -1,3 +1,5 @@
+import { useActivityAccess } from '@/hooks/useActivityAccess';
+import { Navigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -47,4 +49,11 @@ function ActivityContent() {
   </div>;
 }
 
-export default function Activity() { return <AuthGuard><ActivityContent /></AuthGuard>; }
+function RestrictedActivity() {
+  const { allowed, loading } = useActivityAccess();
+  if (loading) return <p className="p-6">Checking access…</p>;
+  if (!allowed) return <Navigate to="/clients" replace />;
+  return <ActivityContent />;
+}
+
+export default function Activity() { return <AuthGuard><RestrictedActivity /></AuthGuard>; }

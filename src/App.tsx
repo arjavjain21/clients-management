@@ -1,3 +1,4 @@
+import { ActivityAccessProvider } from './context/activityAccess';
 import Activity from './pages/Activity';
 import { ActivityTracker } from './components/auth/ActivityTracker';
 import { Toaster } from "@/components/ui/toaster";
@@ -16,6 +17,7 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <ActivityAccessProvider>
     <ActivityProvider>
       <TooltipProvider>
         <Toaster />
@@ -34,6 +36,7 @@ const App = () => (
         </BrowserRouter>
       </TooltipProvider>
     </ActivityProvider>
+    </ActivityAccessProvider>
   </QueryClientProvider>
 );
 
