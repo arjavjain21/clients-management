@@ -78,8 +78,8 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Export', exact=True).click()
     page.get_by_text('Export failed', exact=True).wait_for()
     page.goto('http://127.0.0.1:8080/activity')
-    page.get_by_role('cell', name='clients.update', exact=True).wait_for()
-    assert page.get_by_role('cell').filter(has_text=user['email']).count() == 1
+    page.get_by_role('article', name='Updated a client', exact=True).wait_for()
+    assert page.get_by_role('article').filter(has_text=user['email']).count() == 1
     for _, path, query, _ in requests:
         if path.endswith('/clients') and 'select' in query:
             columns = query['select'][0]

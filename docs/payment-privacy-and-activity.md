@@ -52,3 +52,7 @@ Repository-wide lint has existing failures. Compare results with the base commit
 The user authorized dashboard login and activity-history access for arjavjain777@gmail.com. Apply `supabase/migrations/20261127120000_add_arjav_gmail_activity_access.sql` after the original activity-table migration. This update can be run safely even if the earlier restricted-history migration is missing, and can be rerun without duplicating policies. It preserves the two existing administrator accounts and requires verified email on all three accounts.
 
 The SQL authorization update does not create a login or send an invitation. In Supabase Authentication, find the exact email in Users. If the account already exists, use its normal sign-in or password-recovery flow. Otherwise use Add user and Send invitation, with the dashboard URL as the allowed redirect. The invite must be accepted and the email verified before history access is enabled. Do not insert users directly into auth.users or mark an unverified address as verified manually.
+
+## Readable history interface
+
+The history page now groups nearby page visits for display, adds user/date/action filters, keeps technical data expandable and uses cursor pagination. No additional database migration is needed for this interface. See [the design notes and research sources](activity-history-design.md) and the read-only member-permission check in `docs/sql/verify_dashboard_member_access.sql`.
