@@ -100,5 +100,39 @@ assert.equal((await good('SELECT * FROM dashboard_activity_log')).rows.length,0)
 await db.exec('RESET ROLE; SET ROLE anon;');
 await denied('SELECT can_view_dashboard_activity()');
 await denied('SELECT * FROM dashboard_activity_log');
-console.log(`${count} database checks passed, including privacy, recording by ordinary users, and history restricted to verified administrator accounts.`);
+
+// New Gmail access preserves the two existing administrators and denies unverified accounts.
+await db.exec(`RESET ROLE;
+INSERT INTO auth.users VALUES
+ ('66666666-6666-4666-8666-666666666666','arjavjain777@gmail.com',now()),
+ ('77777777-7777-4777-8777-777777777777','arjavjain777@gmail.com',null);`);
+const gmailMigration = fs.readFileSync(root+'supabase/migrations/20261127120000_add_arjav_gmail_activity_access.sql','utf8');
+await db.exec(gmailMigration);
+// The migration may be rerun safely after an earlier successful application.
+await db.exec(gmailMigration);
+for (const id of ['33333333-3333-4333-8333-333333333333','44444444-4444-4444-8444-444444444444','66666666-6666-4666-8666-666666666666']) {
+ await db.exec(`SET ROLE authenticated; SET request.jwt.claims='{"sub":"${id}","role":"authenticated"}';`);
+ assert.equal((await good('SELECT can_view_dashboard_activity() AS allowed')).rows[0].allowed,true);
+ assert.ok((await good('SELECT * FROM dashboard_activity_log')).rows.length > 0);
+ await denied('DELETE FROM dashboard_activity_log');
+}
+for (const id of ['11111111-1111-4111-8111-111111111111','77777777-7777-4777-8777-777777777777']) {
+ await db.exec(`SET request.jwt.claims='{"sub":"${id}","email":"arjavjain777@gmail.com","role":"authenticated"}';`);
+ assert.equal((await good('SELECT can_view_dashboard_activity() AS allowed')).rows[0].allowed,false);
+ assert.equal((await good('SELECT * FROM dashboard_activity_log')).rows.length,0);
+}
+await db.exec('RESET ROLE; SET ROLE anon;');
+await denied('SELECT can_view_dashboard_activity()');
+await denied('SELECT * FROM dashboard_activity_log');
+// Also support the observed hosted state where the first migration exists but
+// the previous restricted-access function/policies were never installed.
+await db.exec(`RESET ROLE;
+DROP POLICY activity_administrators_read ON dashboard_activity_log;
+DROP POLICY restrict_activity_history ON dashboard_activity_log;
+DROP FUNCTION can_view_dashboard_activity();
+CREATE POLICY authenticated_read_dashboard_activity ON dashboard_activity_log FOR SELECT TO authenticated USING (true);`);
+await db.exec(gmailMigration);
+await db.exec(`SET ROLE authenticated; SET request.jwt.claims='{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}';`);
+assert.equal((await good('SELECT * FROM dashboard_activity_log')).rows.length,0);
+console.log(`${count} database checks passed, including verified Gmail administrator access, existing administrators, denied ordinary users, and migration repeatability.`);
 await db.close();
