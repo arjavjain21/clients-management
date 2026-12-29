@@ -1,3 +1,4 @@
+import { recordActivity } from '@/lib/activityLog';
 import React from 'react';
 import { Menu, Bell, User, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,9 @@ export function AppHeader({ onMenuClick, onToggleCollapse }: AppHeaderProps) {
 
   const handleSignOut = async () => {
     try {
+      await recordActivity('auth.sign_out_requested').catch(() => {
+        toast({ title: 'Activity logging unavailable', description: 'The sign-out request could not be logged.', variant: 'destructive' });
+      });
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       

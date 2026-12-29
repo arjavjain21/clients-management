@@ -64,7 +64,6 @@ Client Code: ${client.client_code}
 Client ID: ${client.client_id}
 Company: ${client.client_company_name || '—'}
 Relationship: ${client.relationship_status || '—'} (${client.relationship_type || '—'})
-Target (avg_dollar_gen_pm): ${client.avg_dollar_gen_pm || '—'}
 Weekend Sending: ${client.weekend_sending_mode || '—'}
 
 Regards,
@@ -85,7 +84,6 @@ Client Code: ${client.client_code}
 Client ID: ${client.client_id}
 Company: ${client.client_company_name || '—'}
 Relationship: ${client.relationship_status || '—'} (${client.relationship_type || '—'})
-Target (avg_dollar_gen_pm): ${client.avg_dollar_gen_pm || '—'}
 Weekend Sending: ${client.weekend_sending_mode || '—'}
 
 Regards,

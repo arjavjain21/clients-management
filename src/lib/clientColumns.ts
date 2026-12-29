@@ -1,0 +1,4 @@
+// Explicit fields keep client billing and revenue out of dashboard responses and CSV exports.
+export const CLIENT_COLUMNS = 'assigned_account_manager_email,assigned_account_manager_id,assigned_account_manager_name,assigned_am_slack_uid,assigned_inbox_manager_email,assigned_inbox_manager_id,assigned_inbox_manager_name,assigned_sdr_email,assigned_sdr_id,assigned_sdr_name,bonus_pool_monthly,booking_link,client_code,client_company_name,client_email,client_id,client_name,client_website,closelix,correspondence_categories,correspondence_emails,created_at,exit_date,monthly_booking_goal,notes,onboarding_activated,onboarding_date,phone_number,relationship_status,relationship_type,send_internal_notification,team_member_id,updated_at,website_canonical,weekend_sending_effective,weekend_sending_mode,weekly_target,weekly_target_launch_date' as const;
+
+export const CLIENT_EXPORT_COLUMNS = CLIENT_COLUMNS.split(',');

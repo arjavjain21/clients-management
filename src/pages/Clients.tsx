@@ -1,3 +1,5 @@
+import { CLIENT_EXPORT_COLUMNS } from '@/lib/clientColumns';
+import { recordActivity } from '@/lib/activityLog';
 import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, Filter, Download, Users, Settings, X, Clock, RotateCcw, Plus } from 'lucide-react';
@@ -167,7 +169,7 @@ export default function Clients() {
         const total = count ?? all.length;
         if (all.length >= total || data.length === 0) break;
         page += 1;
-        if (page > 200) break;
+        if (page > 200) throw new Error('Export exceeds the supported limit. Narrow your filters and try again.');
       }
 
       if (all.length === 0) {
@@ -175,7 +177,7 @@ export default function Clients() {
         return;
       }
 
-      const columns = Object.keys(all[0]);
+      const columns = CLIENT_EXPORT_COLUMNS;
       const escape = (v: any) => {
         if (v === null || v === undefined) return '';
         if (Array.isArray(v)) v = v.join('; ');
@@ -203,6 +205,8 @@ export default function Clients() {
         : 'all';
       const date = new Date().toISOString().slice(0, 10);
       const filename = `clients_${filterSlug}_${all.length}rows_${date}.csv`;
+
+      await recordActivity('clients.export_prepared', { row_count: all.length });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);

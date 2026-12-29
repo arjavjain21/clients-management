@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      dashboard_activity_log: {
+        Row: {
+          id: number
+          occurred_at: string
+          actor_id: string | null
+          actor_email: string | null
+          actor_role: string
+          event: string
+          entity_type: string
+          entity_id: string | null
+          changed_fields: string[]
+          details: Json
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+
       client_booking_goals_monthly: {
         Row: {
           bonus_pool_monthly: number | null
@@ -807,6 +825,11 @@ export type Database = {
       }
     }
     Functions: {
+      record_dashboard_activity: {
+        Args: { p_event: string; p_details?: Json }
+        Returns: number
+      }
+
       assign_account_manager: {
         Args: { p_client_code: string; p_client_id: number; p_group: string }
         Returns: string

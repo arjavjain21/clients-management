@@ -10,50 +10,18 @@ export function useRealtimeNotifications() {
   const { push } = useActivity();
 
   useEffect(() => {
-    const channel = supabase
-      .channel('schema-db-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'clients'
-        },
-        (payload) => {
-          // INSERT
-          if (payload.eventType === 'INSERT') {
-            const name = (payload.new as any)?.client_name ?? '—';
-            toast({ title: "New client added", description: name });
-            push({
-              id: crypto.randomUUID(),
-              type: 'insert',
-              client_name: name,
-              at: Date.now(),
-              summary: `New client: ${name}`
-            });
-            queryClient.invalidateQueries({ queryKey: ['clients'] });
-            queryClient.invalidateQueries({ queryKey: ['metrics'] });
-          }
-          // UPDATE
-          if (payload.eventType === 'UPDATE') {
-            const name = (payload.new as any)?.client_name ?? '—';
-            toast({ title: "Client updated", description: name });
-            push({
-              id: crypto.randomUUID(),
-              type: 'update',
-              client_name: name,
-              at: Date.now(),
-              summary: `Updated: ${name}`
-            });
-            queryClient.invalidateQueries({ queryKey: ['clients'] });
-            queryClient.invalidateQueries({ queryKey: ['metrics'] });
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    const channel = supabase.channel('dashboard-activity')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dashboard_activity_log' }, (payload) => {
+        const entry = payload.new;
+        if (entry.entity_type !== 'clients') return;
+        const action = entry.event === 'clients.insert' ? 'New client added' : entry.event === 'clients.delete' ? 'Client removed' : 'Client updated';
+        const summary = `${action}: ${entry.entity_id ?? '—'} · ${entry.actor_email ?? entry.actor_role}`;
+        toast({ title: action, description: summary });
+        push({ id: String(entry.id), type: entry.event === 'clients.insert' ? 'insert' : 'update',
+          at: Date.parse(entry.occurred_at), summary });
+        queryClient.invalidateQueries({ queryKey: ['clients'] });
+        queryClient.invalidateQueries({ queryKey: ['metrics'] });
+      }).subscribe();
+    return () => { supabase.removeChannel(channel); };
   }, [toast, queryClient, push]);
 }
