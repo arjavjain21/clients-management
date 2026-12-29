@@ -24,6 +24,14 @@ interface AppHeaderProps {
 
 export function AppHeader({ onMenuClick, onToggleCollapse }: AppHeaderProps) {
   const { toast } = useToast();
+  const [email, setEmail] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setEmail(session?.user.email ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
   const { items, clear } = useActivity();
   const { allowed } = useActivityAccess();
   React.useEffect(() => { if (!allowed) clear(); }, [allowed, clear]);
@@ -99,7 +107,7 @@ export function AppHeader({ onMenuClick, onToggleCollapse }: AppHeaderProps) {
           {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-2">
+              <Button variant="ghost" size="sm" className="gap-2" aria-label="Account menu">
                 <Avatar className="h-7 w-7">
                   <AvatarImage src="" alt="User" />
                   <AvatarFallback className="text-xs">
@@ -108,13 +116,11 @@ export function AppHeader({ onMenuClick, onToggleCollapse }: AppHeaderProps) {
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <User className="mr-2 h-4 w-4" />
-                Profile
-              </DropdownMenuItem>
+            <DropdownMenuContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
+              <DropdownMenuLabel>
+                <span className="block text-xs font-normal text-muted-foreground">My Account</span>
+                {email && <span className="block break-all select-text" title={email}>{email}</span>}
+              </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleSignOut}>
                 <LogOut className="mr-2 h-4 w-4" />
