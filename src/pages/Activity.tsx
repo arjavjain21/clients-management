@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { DEFAULT_ACTIVITY_FILTERS, loadActivity, type ActivityCursor } from '@/lib/activityData';
-import { eventName, fieldName, formatChange, groupActivity, objectDetails, pageName, type ActivityGroup, type ActivityRecord } from '@/lib/activityPresentation';
+import { actorName, eventName, fieldName, formatChange, groupActivity, objectDetails, pageName, type ActivityGroup, type ActivityRecord } from '@/lib/activityPresentation';
 
 const formatTime = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
 
@@ -58,7 +58,7 @@ function ActivityEntry({ group, members, clients }: { group: ActivityGroup; memb
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{title}</h2><Badge variant="secondary" className="font-normal">{category}</Badge></div>
-        <p className="text-sm text-muted-foreground break-all">{entry.actor_email ?? `System (${entry.actor_role})`}{record && <span className="text-foreground"> · {record}</span>}</p>
+        <p className="text-sm text-muted-foreground break-all">{actorName(entry)}{record && <span className="text-foreground"> · {record}</span>}</p>
       </div>
       <div className="text-xs text-muted-foreground sm:text-right"><time dateTime={entry.occurred_at} title={entry.occurred_at}>{formatTime(entry.occurred_at)}</time>{multipleVisits && <div>From {new Date(group.entries[group.entries.length - 1].occurred_at).toLocaleTimeString()}</div>}</div>
     </div>

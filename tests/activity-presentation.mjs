@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { groupActivity, eventName, formatChange, objectDetails } from '../src/lib/activityPresentation.ts';
+import { actorName, groupActivity, eventName, formatChange, objectDetails } from '../src/lib/activityPresentation.ts';
 
 function entry(id, minutes, props = {}) {
   return { id, occurred_at: new Date(2026, 11, 29, 12, minutes).toISOString(), actor_id: 'user-1', actor_email: 'owner@example.test', actor_role: 'authenticated', event: 'page.view', entity_type: 'dashboard', entity_id: null, changed_fields: [], details: { path: '/clients' }, ...props };
@@ -51,4 +51,6 @@ test('labels describe recorded outcomes accurately without technical codes', () 
   assert.equal(formatChange('assigned_sdr_id', 'id-1', new Map([['id-1', 'Alex']])), 'Alex');
   assert.equal(formatChange('assigned_sdr_id', null, new Map()), 'Unassigned');
   assert.deepEqual(objectDetails(null), {});
+  assert.equal(actorName(entry(1, 0, { actor_email: null })), 'User (email unavailable)');
+  assert.equal(actorName(entry(1, 0, { actor_email: null, actor_id: null, actor_role: 'service_role' })), 'System (service_role)');
 });

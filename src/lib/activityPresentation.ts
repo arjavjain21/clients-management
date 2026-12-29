@@ -49,6 +49,10 @@ export function groupActivity(entries: ActivityRecord[], grouped = true): Activi
   return result;
 }
 
+export function actorName(entry: ActivityRecord) {
+  return entry.actor_email ?? (entry.actor_id ? 'User (email unavailable)' : `System (${entry.actor_role})`);
+}
+
 export function fieldName(field: string) {
   return FIELD_NAMES[field] ?? field.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 }
