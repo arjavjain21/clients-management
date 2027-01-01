@@ -1,3 +1,4 @@
+import { useActivityAccess } from '@/hooks/useActivityAccess';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
@@ -62,6 +63,7 @@ const NONE = '__none__';
 
 export function ClientCreateDialog({ open, onOpenChange }: ClientCreateDialogProps) {
   const { toast } = useToast();
+  const { canManageClientStatus } = useActivityAccess();
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<CreateClientInput>(empty);
@@ -235,7 +237,7 @@ export function ClientCreateDialog({ open, onOpenChange }: ClientCreateDialogPro
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>Status</Label>
-                  <Select
+                  <Select disabled={!canManageClientStatus}
                     value={form.relationship_status ?? NONE}
                     onValueChange={(v) => setField('relationship_status', v === NONE ? null : v)}
                   >
@@ -251,6 +253,7 @@ export function ClientCreateDialog({ open, onOpenChange }: ClientCreateDialogPro
                       ))}
                     </SelectContent>
                   </Select>
+                  {!canManageClientStatus && <p className="mt-1 text-xs text-muted-foreground">New clients start Active. Administrators manage other initial statuses.</p>}
                 </div>
                 <div>
                   <Label>Type</Label>
