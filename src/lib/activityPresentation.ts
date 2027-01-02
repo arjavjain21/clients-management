@@ -59,6 +59,7 @@ export function fieldName(field: string) {
 
 export function eventName(entry: ActivityRecord) {
   const names: Record<string, string> = {
+    'clients.status_change_confirmed': 'Confirmed a client status change', 'clients.status_notification_retry': 'Retried status notifications',
     'clients.insert': 'Added a client', 'clients.update': 'Updated a client', 'clients.delete': 'Removed a client',
     'team_members.insert': 'Added a team member', 'team_members.update': 'Updated a team member', 'team_members.delete': 'Removed a team member',
     'clients_staging.insert': 'Added an import row', 'clients_staging.update': 'Updated an import row', 'clients_staging.delete': 'Removed an import row',

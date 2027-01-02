@@ -825,6 +825,11 @@ export type Database = {
       }
     }
     Functions: {
+      can_manage_client_status: { Args: Record<PropertyKey, never>; Returns: boolean }
+      get_client_status_context: { Args: { p_client_code: string; p_client_id: number }; Returns: Json }
+      change_client_status: { Args: { p_request_id: string; p_client_code: string; p_client_id: number; p_expected_status: string | null; p_expected_updated_at: string; p_new_status: string; p_note: string; p_last_working_day: string | null; p_confirmed: boolean }; Returns: Json }
+      retry_client_status_notifications: { Args: { p_change_id: string; p_confirm_unknown?: boolean }; Returns: number }
+
       can_view_dashboard_activity: {
         Args: Record<PropertyKey, never>
         Returns: boolean

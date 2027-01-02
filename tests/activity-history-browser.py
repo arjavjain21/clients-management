@@ -54,7 +54,7 @@ with sync_playwright() as p:
     context.route('**/*.supabase.co/**', intercept)
     context.add_init_script('localStorage.setItem("sb-onnbdclahsxoqdfgdsbm-auth-token", ' + json.dumps(json.dumps(session)) + ');')
     page = context.new_page()
-    page.goto('http://127.0.0.1:8080/activity')
+    page.goto(f'{TEST_BASE_URL}/activity')
     visits = page.get_by_role('article', name='Browsed 2 pages · 3 visits', exact=True)
     visits.wait_for()
     assert not page.get_by_text(actor, exact=True).first.is_visible()

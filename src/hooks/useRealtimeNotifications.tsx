@@ -24,7 +24,7 @@ export function useRealtimeNotifications() {
     const channel = supabase.channel('dashboard-activity')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dashboard_activity_log' }, (payload) => {
         const entry = payload.new;
-        if (entry.entity_type !== 'clients') return;
+        if (entry.entity_type !== 'clients' || !['clients.insert', 'clients.update', 'clients.delete'].includes(entry.event)) return;
         const action = entry.event === 'clients.insert' ? 'New client added' : entry.event === 'clients.delete' ? 'Client removed' : 'Client updated';
         const summary = `${action}: ${entry.entity_id ?? '—'} · ${entry.actor_email ?? entry.actor_role}`;
         toast({ title: action, description: summary });

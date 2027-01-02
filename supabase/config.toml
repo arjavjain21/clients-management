@@ -2,3 +2,5 @@ project_id = "onnbdclahsxoqdfgdsbm"
 
 [functions.send-mail]
 verify_jwt = false
+[functions.process-client-status-notifications]
+verify_jwt = false

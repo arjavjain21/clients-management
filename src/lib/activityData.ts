@@ -9,7 +9,7 @@ export async function loadActivity(filters: ActivityFilters, cursor?: ActivityCu
   let query = supabase.from('dashboard_activity_log').select('*')
     .order('occurred_at', { ascending: false }).order('id', { ascending: false }).limit(ACTIVITY_PAGE_SIZE + 1);
   if (filters.event === 'important') query = query.neq('event', 'page.view');
-  else if (filters.event === 'clients' || filters.event === 'team_members') query = query.in('event', [`${filters.event}.insert`, `${filters.event}.update`, `${filters.event}.delete`]);
+  else if (filters.event === 'clients' || filters.event === 'team_members') query = query.in('event', [`${filters.event}.insert`, `${filters.event}.update`, `${filters.event}.delete`, ...(filters.event === 'clients' ? ['clients.status_change_confirmed'] : [])]);
   else if (filters.event === 'auth') query = query.like('event', 'auth.%');
   else if (filters.event !== 'all') query = query.eq('event', filters.event);
   if (filters.email) {

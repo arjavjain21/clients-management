@@ -1,3 +1,5 @@
+import { ClientStatusDialog } from './ClientStatusDialog';
+import { useActivityAccess } from '@/hooks/useActivityAccess';
 import { CLIENT_COLUMNS } from '@/lib/clientColumns';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -49,6 +51,10 @@ export function ClientEditDialog({
   onOpenChange,
 }: ClientEditDialogProps) {
   const { toast } = useToast();
+  const { canManageClientStatus } = useActivityAccess();
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [statusOverride, setStatusOverride] = useState<string | null>(null);
+  useEffect(() => { setStatusOpen(false); setStatusOverride(null); }, [client]);
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<Record<string, any>>({});
@@ -71,16 +77,6 @@ export function ClientEditDialog({
   const { data: sdrs = [] } = useQuery({
     queryKey: ['team-members', { role: 'sdr' }],
     queryFn: () => listTeamMembers({ role: 'sdr' }),
-    enabled: open,
-  });
-
-  const { data: relationshipStatuses = [] } = useQuery({
-    queryKey: ['relationship-statuses'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('relationship_statuses').select('*').order('name');
-      if (error) throw error;
-      return data ?? [];
-    },
     enabled: open,
   });
 
@@ -109,7 +105,6 @@ export function ClientEditDialog({
         correspondence_emails: (client as any).correspondence_emails || [],
         correspondence_categories: (client as any).correspondence_categories || [],
         client_website: client.client_website || '',
-        relationship_status: client.relationship_status || '',
         relationship_type: client.relationship_type || '',
         weekend_sending_mode: client.weekend_sending_mode || 'inherit',
         assigned_account_manager_id: client.assigned_account_manager_id || '',
@@ -205,7 +200,7 @@ export function ClientEditDialog({
       const normalizedCurrent: Record<string, any> = {};
       const normalizedInitial: Record<string, any> = {};
       for (const key of keys) {
-        if (["client_code","client_id","client_name","created_at","updated_at"].includes(key)) continue;
+        if (["client_code","client_id","client_name","created_at","updated_at","relationship_status"].includes(key)) continue;
         normalizedCurrent[key] = normalizeValue(key, (patchFormData as any)[key]);
         normalizedInitial[key] = normalizeValue(key, (initial as any)?.[key]);
       }
@@ -292,6 +287,7 @@ export function ClientEditDialog({
   const NOTES_SOFT_LIMIT = 5000;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
@@ -383,22 +379,9 @@ export function ClientEditDialog({
               <h3 className="text-sm font-semibold text-foreground mb-3">Relationship</h3>
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label htmlFor="relationship_status">Status</Label>
-                  <Select
-                    value={formData.relationship_status}
-                    onValueChange={(value) => setFormData({ ...formData, relationship_status: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {relationshipStatuses.map((status) => (
-                        <SelectItem key={status.name} value={status.name}>
-                          {status.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label>Status</Label>
+                  <p className="mt-2 text-sm font-medium">{statusOverride ?? client?.relationship_status ?? 'Unset'}</p>
+                  {canManageClientStatus ? <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setStatusOpen(true)}>Change status</Button> : <p className="mt-1 text-xs text-muted-foreground">Status changes are managed by Arjav and Atishay.</p>}
                 </div>
                 <div>
                   <Label htmlFor="relationship_type">Type</Label>
@@ -711,5 +694,7 @@ export function ClientEditDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    {client && <ClientStatusDialog client={client} open={statusOpen} onOpenChange={setStatusOpen} onChanged={setStatusOverride} />}
+    </>
   );
 }

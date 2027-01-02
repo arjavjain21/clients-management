@@ -22,6 +22,9 @@ function EventDetails({ entry, members }: { entry: ActivityRecord; members: Read
   const before = objectDetails(details.before);
   const after = objectDetails(details.after);
   return <div className="space-y-3 pt-3 text-sm">
+    {typeof details.note === 'string' && <p className="whitespace-pre-wrap break-words">{details.note}</p>}
+    {typeof details.last_working_day === 'string' && <p>Last working day {details.last_working_day}</p>}
+    {details.billing_verification === 'unverified' && <p className="text-muted-foreground">Billing information was unverified when this change was confirmed.</p>}
     {entry.changed_fields.length > 0 && <dl className="space-y-2">{entry.changed_fields.map(field => {
       const hasValues = Object.prototype.hasOwnProperty.call(before, field) || Object.prototype.hasOwnProperty.call(after, field);
       return <div key={field} className="grid gap-1 sm:grid-cols-[12rem_1fr]">
